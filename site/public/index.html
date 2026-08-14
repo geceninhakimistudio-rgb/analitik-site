@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SeeOK Scout</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="container">
+      <h1>SeeOK Scout</h1>
+      <p class="subtitle">Clash Royale oyuncu analizi</p>
+
+      <form id="playerForm">
+        <label for="tag">Oyuncu etiketi</label>
+        <input id="tag" name="tag" placeholder="#2Y9QPV9L" required />
+        <button type="submit">Analiz Et</button>
+      </form>
+
+      <div id="status" class="status">Hazır.</div>
+      <pre id="result"></pre>
+    </div>
+
+    <script>
+      const form = document.getElementById('playerForm');
+      const result = document.getElementById('result');
+      const status = document.getElementById('status');
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const tag = document.getElementById('tag').value.trim();
+
+        if (!tag) {
+          status.textContent = 'Etiket girmen gerekli.';
+          return;
+        }
+
+        status.textContent = 'Veriler alınıyor...';
+        result.textContent = '';
+
+        try {
+          const response = await fetch(`/api/player/${encodeURIComponent(tag)}`);
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(data.error || 'İstek başarısız');
+          }
+
+          status.textContent = 'Başarılı';
+          result.textContent = JSON.stringify(data, null, 2);
+        } catch (error) {
+          status.textContent = 'Hata';
+          result.textContent = error.message;
+        }
+      });
+    </script>
+  </body>
+</html>
